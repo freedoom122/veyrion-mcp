@@ -1,0 +1,13 @@
+node_modules/
+.env*
+*.log*
+*.bak*
+*.tmp*
+mcp.json
+server.mjs
+*.local.*
+*.key
+*.pem
+*.pfx
+.DS_Store
+Thumbs.db
