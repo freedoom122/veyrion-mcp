@@ -42,7 +42,7 @@ try {
   if(Test-Path 'setup-check.txt'){Get-Content 'setup-check.txt'}
   throw "Desktop verification failed with code $($test.ExitCode)"
  }
- Write-Output "PASS: package extraction, reinstallation, Windows UI construction, MCP pipe, desktop review denial and lock. Node $version."
+ Write-Output "PASS: package extraction, reinstallation, Windows UI render, MCP pipe, denial, approved batch read and lock. Node $version."
  $lines=Get-FileHash 'dist\VeyrionSetup.exe','dist\VeyrionPortable.zip' -Algorithm SHA256 | ForEach-Object { $_.Hash.ToLowerInvariant()+'  '+[IO.Path]::GetFileName($_.Path) }
  $lines | Set-Content 'dist\SHA256SUMS.txt' -Encoding ascii
  $lines

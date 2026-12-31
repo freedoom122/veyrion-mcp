@@ -1,17 +1,59 @@
-# Veyrion Desktop 4.0
+# Veyrion Desktop
 
-A Windows x64 application for local MCP tools, supervised screen sharing and concurrent model tasks. The native app and graphical installer build on Windows. The installer and portable ZIP bundle Node.js. The first desktop build is undergoing verification.
+**Windows x64** · Native Windows Forms app · 36 MCP tools · Optional local Swarm
 
-## Desktop quick start
+[Download the installer](https://github.com/freedoom122/veyrion-mcp/releases/download/v4.0.0/VeyrionSetup.exe) · [Portable ZIP](https://github.com/freedoom122/veyrion-mcp/releases/download/v4.0.0/VeyrionPortable.zip) · [Checksums](https://github.com/freedoom122/veyrion-mcp/releases/download/v4.0.0/SHA256SUMS.txt)
 
-Open Veyrion Desktop, go to **Connections** and copy the MCP configuration into a trusted local client. The executable runs in stdio mode with the argument `--mcp` and connects to the visible app. Open **Swarm** for local model tasks. Select Ollama or LM Studio and enter an installed local model to process data on this PC. OmniRoute may send data to other providers.
+Veyrion runs in your Windows session. It lets an MCP client request desktop actions, ask for a frame from a source you choose and run model tasks. You can also use Swarm in the app without an MCP client.
 
-## Legacy standalone server
+## First launch
 
+1. Download **VeyrionSetup.exe**, check its SHA-256 against the [release](https://github.com/freedoom122/veyrion-mcp/releases/tag/v4.0.0) and open it. This build is unsigned. Windows may show a publisher warning. Only install a build you trust.
+2. Select **Install Veyrion**, then **Open Veyrion**. It installs per user under `%LOCALAPPDATA%\Programs\Veyrion Desktop`. The shortcut opens a normal desktop window. Node.js is bundled. No admin rights, startup service or separate terminal needed.
+3. For the portable edition, extract the **whole ZIP** to a writable folder and double-click **Veyrion.exe**. Keep the included runtime and server next to the executable.
 
-**Windows 11 · Node.js 22+ · 36 MCP tools · no npm dependencies**
+Use **Swarm** for a text task or **Connections** to attach an MCP client. The app does not bundle model weights, an AI subscription or a tunnel account. It does not launch a gateway for you.
 
-Veyrion lets a trusted MCP client inspect a screen you select, review system performance, work with files, run approved desktop actions and ask a team of models to review a task. It runs under your Windows account. The public repository only contains source code, tests and documentation.
+### Connect a client
+
+**Connections → Copy JSON** copies a ready-to-merge configuration for clients using the `mcpServers` format. In other clients, choose stdio and set the executable to your full path to `Veyrion.exe`, with one argument, `--mcp`. Keep your existing servers when merging settings. Reload the client to discover tools. One client at a time connects to this app through a local Windows named pipe. It starts the visible app if needed.
+
+**ChatGPT** requires separate pairing. If your workspace and host support [Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels), use **Copy command** for the tunnel's local stdio command. Keep the tunnel under the same signed-in Windows account and desktop session. Create a private plugin for yourself. Do not expose the dashboard port or share a PC-control plugin with other users.
+
+The client name is self-reported, not proof of identity. Do not approve a request based on the banner alone. Resetting the provider or disconnecting the client restarts the local runtime and clears active jobs, approvals and sharing. Stop the client and any tunnel before closing the app to prevent the client from launching it again.
+
+### What the pointers mean
+
+| Indicator | What is happening |
+| --- | --- |
+| Mint edges, pointer and client banner | An approved tool or Live frame request is active. The marker follows the system pointer and lingers briefly for fast calls. |
+| Colored role pointers | Each running model request has its own marker. Workers analyze text in parallel. They do not generate simultaneous Windows mouse clicks. |
+| Screen sharing | The browser can answer frame requests until you stop or the timer expires. The browser's own sharing indicator remains visible between requests. |
+| Lock session | Stops sharing, attempts to cancel active work and blocks new actions in the desktop host. Unlock locally. |
+
+Use **Lock session** or **Ctrl + Alt + F9** when the shortcut is available. You can deny any desktop request. Timeouts default to denial. Lock cannot undo previous actions or stop all child processes.
+
+### Run locally
+
+Under **Connections**, choose a gateway, enter a model ID and select **Apply & restart**. The app connects only to loopback model endpoints.
+
+| Gateway | Default address | Privacy |
+| --- | --- | --- |
+| OmniRoute | 127.0.0.1:20128 | Your route can forward tasks to external providers. Model calls may cost money. |
+| Ollama | 127.0.0.1:11434 | Run a local model and enter its installed tag. No OmniRoute key is sent. |
+| LM Studio | 127.0.0.1:1234 | Start the local server with a downloaded model and enter its model ID. No OmniRoute key is sent. |
+
+For offline use choose a downloaded, local-only model, keep the gateway offline and use the built-in Swarm or a local MCP client. Cloud clients such as ChatGPT require a connection. With limited memory start at **one** local request. Desktop supports one to four parallel requests, subject to CPU and memory checks. The manager waits for the specialist reports. Multiple roles can use the same model.
+
+The server forwards approved prompts and peer reports to the selected provider. The Swarm tab can also submit a local task directly when you click Run. Its result is kept out of the MCP job result. Anyone with approved shell access can still access data available to your Windows account.
+
+### Remove or update
+
+Close the client and the app before an update. Use Windows **Settings → Apps → Installed apps → Veyrion Desktop → Uninstall**. Local settings under `%LOCALAPPDATA%\Veyrion` and activity logs are retained. For a portable copy, remove the extracted files after closing the app. Remove the MCP client entry separately.
+
+## Standalone Node edition
+
+This optional script runs independently. Its standalone installation does **not** show the native overlay or share the desktop app's lock. Use the desktop executable as your server for the full experience.
 
 ## Install or upgrade
 
@@ -50,7 +92,7 @@ The browser shows a continuous local preview, capped at five frames per second. 
 | Windows operations | `powershell`, `cmd`, `software` |
 | Swarm | `swarm`, `swarm_full`, `swarm_start`, `swarm_job`, `swarm_cancel`, `swarm_status` |
 
-**Limits.** Text reads and edits are bounded to 128 KiB UTF-8 files. Individual text arguments are limited to 8,192 characters. File creation refuses overwrites. Edits require exactly one match and replace the file via a temporary file. Back up files with special permissions or metadata first. Filename search stops at 300 results, 12,000 entries or about five seconds. The log reader returns up to 300 lines from the last 64 KiB. Change detection is approximate and returns one frame after at most ten seconds of observation, subject to browser throttling.
+**Limits.** The read_many tool reviews up to six paths together and reads UTF-8 files of up to 16 KiB each in parallel. Text reads and edits are bounded to 128 KiB UTF-8 files. Individual text arguments are limited to 8,192 characters. File creation refuses overwrites. Edits require exactly one match and replace the file via a temporary file. Back up files with special permissions or metadata first. Filename search stops at 300 results, 12,000 entries or about five seconds. The log reader returns up to 300 lines from the last 64 KiB. Change detection is approximate and returns one frame after at most ten seconds of observation, subject to browser throttling.
 
 ## OmniRoute Swarm
 
@@ -63,7 +105,7 @@ Run OmniRoute locally. The default endpoint is `http://127.0.0.1:20128/v1`. Set 
 | `OMNIROUTE_MODEL` | Default route, initially `auto` |
 | `OMNIROUTE_MODEL_CODER`, `OMNIROUTE_MODEL_MANAGER`, etc. | Override a role with a provider/model or route |
 
-Quick mode asks a Coder and Reviewer, then a Manager. Full mode adds a Researcher, Tester and Optimizer. Roles analyze text only. They cannot directly use desktop tools. OmniRoute may forward requests to external, metered providers. Quick mode makes up to three generation requests, full mode up to six. At most two run concurrently per server process. The second worker backs off when free RAM is below 2 GiB or fewer than four logical processors are available.
+Quick mode asks a Coder and Reviewer, then a Manager. Full mode adds a Researcher, Tester and Optimizer. Roles analyze text only. They cannot directly use desktop tools. OmniRoute may forward requests to external, metered providers. Quick mode makes up to three generation requests, full mode up to six. The standalone script runs up to two concurrently. The second worker backs off when free RAM is below 2 GiB or fewer than four logical processors are available.
 
 For longer requests use `swarm_start` with `mode` set to `quick` or `full` and a `task` string. Check `swarm_job` for progress and the latest report. Results stay in memory for up to ten minutes or until replaced. Synchronous calls can send MCP progress notifications. Cancellation cannot guarantee a provider stops billing.
 
@@ -85,3 +127,7 @@ node "$HOME\Downloads\Veyrion.mjs" --preview
 The second command opens a standalone local UI preview without connecting a client. Stop it with Ctrl+C. To run the regression tests from a clone, use `node --test test.mjs`. They use a temporary install and a local mock gateway. Desktop input, real browser source selection and live provider billing require manual verification.
 
 To uninstall, stop the client and tunnel, remove the Veyrion MCP entry and delete the installation directory after saving any backups you want to keep.
+
+## Build the desktop edition
+
+Use an x64 Windows machine with .NET Framework 4.8, the official Node.js 22 x64 distribution and PowerShell. From the repository root run `node --test test.mjs`, then `.\desktop\build.ps1`. The build creates a GUI installer and portable ZIP in `dist`. It includes the Node.js license and downloads that license from the matching Node source tag if missing. The verification step extracts the package into a temporary directory, tests repeat installation and runs the desktop bridge against a temporary client. No real model key is required.

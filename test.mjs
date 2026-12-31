@@ -164,3 +164,56 @@ test('dashboard auth, source scope, frames, pending cancellation, lock and disco
  for(let n=0;n<40&&(await call('live_status')).connected;n++)await delay(30)
  assert.equal((await call('live_status')).sharing,false)
 })
+test('batch text reads are concurrent, bounded and validated',async()=>{
+ const paths=Array.from({length:6},(_,i)=>path.join(tmp,'batch'+i+'.txt'))
+ for(const [i,p] of paths.entries())fs.writeFileSync(p,'File '+i)
+ const files=await api.readMany(paths,new AbortController().signal)
+ assert.deepEqual(files.map(f=>f.text),paths.map((_,i)=>'File '+i))
+ fs.writeFileSync(paths[3],'x'.repeat(16385))
+ await assert.rejects(api.readMany(paths,new AbortController().signal),/16 KiB/)
+ api.validate('read_many',{paths:['C:\\Demo\\one.txt','C:\\Demo\\two.txt']})
+ assert.throws(()=>api.validate('read_many',{paths:Array(7).fill('C:\\Demo\\one.txt')}))
+ assert.throws(()=>api.validate('read_many',{paths:['relative']}))
+})
+test('desktop mode sends only user task text to a mock local gateway, without OmniRoute credentials',{timeout:15000},async t=>{
+ const {spawn}=await import('node:child_process')
+ const {createInterface}=await import('node:readline')
+ const calls=[]
+ const server=http.createServer(async(req,res)=>{
+  assert(!req.headers.authorization)
+  let raw=''
+  for await(const part of req)raw+=part
+  const body=JSON.parse(raw)
+  assert.equal(body.model,'local-only')
+  calls.push(body)
+  res.end(JSON.stringify({choices:[{message:{content:'Approved test answer'}}]}))
+ })
+ server.listen(0,'127.0.0.1');await once(server,'listening')
+ const c=spawn(process.execPath,[script,'--desktop'],{env:{...process.env,
+  VEYRION_LOCAL:'1',OMNIROUTE_API_KEY:'fake-for-test',OMNIROUTE_MODEL:'local-only',OMNIROUTE_MODEL_CODER:'remote',
+  OMNIROUTE_BASE_URL:'http://127.0.0.1:'+server.address().port}})
+ t.after(()=>{c.kill();server.close();server.closeAllConnections()})
+ const input=createInterface({input:c.stderr})[Symbol.asyncIterator]()
+ const stdout=createInterface({input:c.stdout})[Symbol.asyncIterator]()
+ async function until(type){
+  for(;;){
+   const next=await input.next();assert(!next.done)
+   const m=JSON.parse(next.value)
+   if(m.type===type)return m
+   if(m.type==='notice')throw Error(m.text)
+  }
+ }
+ await until('ready')
+ const write=m=>c.stdin.write('@'+JSON.stringify(m)+'\n')
+ write({op:'run',task:'local test',full:false})
+ const result=await until('result')
+ assert.match(result.text,/Approved test answer/)
+ assert.equal(calls.length,3)
+ c.stdin.write(JSON.stringify({jsonrpc:'2.0',id:101,method:'tools/call',params:{name:'swarm_job'}})+'\n')
+ const msg=(await stdout.next()).value
+ assert.doesNotMatch(msg,/Approved test answer/)
+ assert.match(msg,/local job/)
+ write({op:'lock'})
+ assert((await until('state')).locked!==undefined)
+ c.stdin.end()
+})

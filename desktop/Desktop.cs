@@ -53,11 +53,11 @@ namespace Veyrion {
     pages[i]=Ink.P(this,196,0,718,602,Ink.Bg);
    }
    lockButton=Ink.B(rail,"Lock session",16,451,164,45,ToggleLock);lockButton.ForeColor=Ink.Rose;
-   hot=Ink.L(rail,"Ctrl + Alt + F12",22,501,162,28,12,false,Ink.Dim);
+   hot=Ink.L(rail,"Ctrl + Alt + F9",22,501,162,28,12,false,Ink.Dim);
    Ink.L(rail,"Desktop   /   "+Product.Version,22,555,161,23,12,false,Ink.Dim);
    Overview();Swarm();Connections();SelectPage(0);
    Shown+=delegate{
-    if(!RegisterHotKey(Handle,Hotkey,0x4003,(uint)Keys.F12))hot.Text="Use the lock button";
+    if(!RegisterHotKey(Handle,Hotkey,0x4003,(uint)Keys.F9))hot.Text="Use the lock button";
     Start();
    };
    FormClosing+=delegate{closing=true;UnregisterHotKey(Handle,Hotkey);if(review!=null)review.Close();overlay.Dispose();if(host!=null)host.Dispose();};
@@ -122,7 +122,7 @@ namespace Veyrion {
    config.Text=Broker.Json(new{mcpServers=new{veyrion=new{command=Application.ExecutablePath,args=new[]{"--mcp"}}}});
    Ink.B(p,"Copy JSON",33,200,143,39,()=>{Clipboard.SetText(config.Text);probe.Text="MCP entry copied.";});
    Ink.B(p,"Copy command",187,200,155,39,()=>{Clipboard.SetText(Product.Quote(Application.ExecutablePath)+" --mcp");probe.Text="Stdio command copied.";});
-   Ink.B(p,"Open guide",353,200,131,39,()=>Product.Open(Path.Combine(Application.StartupPath,"README.md")));
+   Ink.B(p,"Open guide",353,200,131,39,()=>Process.Start(Path.Combine(Environment.SystemDirectory,"notepad.exe"),Product.Quote(Path.Combine(Application.StartupPath,"README.md"))));
    Ink.L(p,"Swarm provider",33,261,535,32,19,true);
    Ink.L(p,"Gateway",33,308,216,24,13,true,Ink.Dim);
    Ink.L(p,"Model or route",259,308,245,24,13,true,Ink.Dim);

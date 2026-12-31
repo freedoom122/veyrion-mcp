@@ -100,6 +100,7 @@ namespace Veyrion {
    if(args.Length==1&&args[0]=="--verify"){
     var tmp=Path.Combine(Path.GetTempPath(),"Veyrion-check-"+Guid.NewGuid().ToString("N"));
     try{
+     using(var setup=new Setup())using(var bmp=new Bitmap(setup.Width,setup.Height))setup.DrawToBitmap(bmp,setup.ClientRectangle);
      Install(tmp);Install(tmp);
      using(var p=Process.Start(new ProcessStartInfo(Path.Combine(tmp,"Veyrion.exe"),"--verify"){UseShellExecute=false,WorkingDirectory=tmp})){
       if(!p.WaitForExit(45000)){p.Kill();return 5;}

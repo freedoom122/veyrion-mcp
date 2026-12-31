@@ -44,5 +44,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd dist
-          sha256sum -c SHA256SUMS.txt
+          tr -d '\r' < SHA256SUMS.txt | sha256sum -c -
           gh release create v4.0.0 VeyrionSetup.exe VeyrionPortable.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Veyrion Desktop 4.0" --notes "Windows x64. Per-user graphical setup or portable ZIP with bundled Node.js. Unsigned binaries. Verify SHA256SUMS.txt before installing. Read the README for client pairing, permissions and local model setup."

@@ -13,14 +13,15 @@ namespace Veyrion {
   static int Verify(){
    try{
     using(var window=new Home())using(var dial=new Review("test","MCP client","read","Demo only")){
+     using(var render=new System.Drawing.Bitmap(window.Width,window.Height))window.DrawToBitmap(render,window.ClientRectangle);
      if(window.ClientSize.Width<700||dial.ClientSize.Width<500)throw new IOException("Unexpected UI dimensions");
     }
     using(var ready=new ManualResetEvent(false))
     using(var reviewed=new ManualResetEvent(false)){
-     string id="";
+     string id="",requested="";
      using(var b=new Broker(m=>{
       if(m["type"].ToString()=="listening")ready.Set();
-      if(m["type"].ToString()=="review"){id=m["id"].ToString();reviewed.Set();}
+      if(m["type"].ToString()=="review"){id=m["id"].ToString();requested=m["name"].ToString();reviewed.Set();}
      })){
       b.Start(0,"auto",2);
       if(!ready.WaitOne(8000))throw new TimeoutException("Local pipe was not created");
@@ -36,6 +37,13 @@ namespace Veyrion {
         b.Control(new{op="decision",id=id,allow=false});
         read=p.StandardOutput.ReadLineAsync();
         if(!read.Wait(8000)||read.Result==null||!read.Result.Contains("Denied"))throw new IOException("Missing denial");
+        reviewed.Reset();
+        string fixture=Path.Combine(Application.StartupPath,"README.md");
+        writer.WriteLine(Broker.Json(new{jsonrpc="2.0",id=4,method="tools/call",@params=new{name="read_many",arguments=new{paths=new[]{fixture}}}}));
+        if(!reviewed.WaitOne(8000)||requested!="read_many")throw new IOException("Missing batch review");
+        b.Control(new{op="decision",id=id,allow=true});
+        read=p.StandardOutput.ReadLineAsync();
+        if(!read.Wait(5000)||read.Result==null||!read.Result.Contains("Veyrion Desktop"))throw new IOException("Batch approval did not deliver the fixture");
         b.Op("lock");
         writer.WriteLine(Broker.Json(new{jsonrpc="2.0",id=3,method="tools/call",@params=new{name="live_status"}}));
         read=p.StandardOutput.ReadLineAsync();

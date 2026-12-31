@@ -1043,5 +1043,5 @@ async function main(){
  for(const sig of ['SIGINT','SIGTERM'])process.once(sig,()=>{shutdown();process.exit(0)})
 }
 export function closePanel(){panel?.close()}
-export {startPanel,call,tools,validate,files,runSwarm,jobView,probe,warning,install,selfTest}
+export {readMany,startPanel,call,tools,validate,files,runSwarm,jobView,probe,warning,install,selfTest}
 if(process.argv[1]&&path.resolve(process.argv[1])===file)main().catch(e=>{console.error(e.message);process.exit(1)})
