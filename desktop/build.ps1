@@ -16,6 +16,20 @@ try {
  else { Invoke-WebRequest "https://raw.githubusercontent.com/nodejs/node/$version/LICENSE" -OutFile "$dest\NODE-LICENSE.txt" }
  if ((Get-Item "$dest\NODE-LICENSE.txt").Length -lt 10000) { throw 'Node license missing' }
  Copy-Item 'Veyrion.mjs','README.md' -Destination $dest
+ $stem='tunnel-client-v0.0.23-windows-amd64'
+ $source="https://github.com/openai/tunnel-client/releases/download/v0.0.23/$stem"
+ $ProgressPreference='SilentlyContinue'
+ Invoke-WebRequest "$source.zip" -OutFile "$dir\tunnel.zip"
+ if ((Get-FileHash "$dir\tunnel.zip").Hash -ne '9a6916c05318ec1eca4caeb2b1706e6f888560476633784aa93b887519bc5e36'){throw 'Unexpected OpenAI tunnel client archive'}
+ Invoke-WebRequest "$source-licenses.txt" -OutFile "$dest\TUNNEL-NOTICES.txt"
+ if ((Get-FileHash "$dest\TUNNEL-NOTICES.txt").Hash -ne '31ee210aadb46dda61ecb4357cb0e74ee0b57c9975a8734bd0f0b946130cdfd6'){throw 'Unexpected third-party notices'}
+ Copy-Item desktop\TUNNEL-LICENSE.txt $dest
+ Expand-Archive "$dir\tunnel.zip" "$dir\tunnel"
+ $binary=@(Get-ChildItem "$dir\tunnel" -Recurse -Filter 'tunnel-client.exe')
+ if($binary.Count -ne 1){Get-ChildItem "$dir\tunnel" -Recurse;throw 'Tunnel binary missing'}
+ Copy-Item $binary[0].FullName "$dest\tunnel-client.exe"
+ & "$dest\tunnel-client.exe" --version
+ if ($LASTEXITCODE) {throw 'OpenAI client check failed'}
  Add-Type -AssemblyName System.Drawing
  $bitmap = [Drawing.Bitmap]::new(64,64)
  $g = [Drawing.Graphics]::FromImage($bitmap)
@@ -29,7 +43,7 @@ try {
  $ico.Save($output)
  $output.Dispose();$ico.Dispose();$g.Dispose();$brush.Dispose();$bitmap.Dispose()
  $common=@('/nologo','/target:winexe','/platform:x64','/optimize+','/codepage:65001','/win32manifest:desktop\app.manifest',"/win32icon:$dir\icon.ico",'/r:System.Drawing.dll','/r:System.Windows.Forms.dll','/r:System.Core.dll','/r:System.dll')
- & $compiler @common "/out:$dest\Veyrion.exe" /r:System.Web.Extensions.dll desktop\Common.cs desktop\Program.cs desktop\Desktop.cs desktop\Broker.cs desktop\Overlay.cs
+ & $compiler @common "/out:$dest\Veyrion.exe" /r:System.Web.Extensions.dll /r:System.Security.dll desktop\Tunnel.cs desktop\Common.cs desktop\Program.cs desktop\Desktop.cs desktop\Broker.cs desktop\Overlay.cs
  if ($LASTEXITCODE) {throw 'App compilation failed'}
  Add-Type -AssemblyName System.IO.Compression.FileSystem
  [IO.Compression.ZipFile]::CreateFromDirectory($dest,"$dir\payload.zip")
@@ -42,7 +56,7 @@ try {
   if(Test-Path 'setup-check.txt'){Get-Content 'setup-check.txt'}
   throw "Desktop verification failed with code $($test.ExitCode)"
  }
- Write-Output "PASS: package extraction, reinstallation, Windows UI render, MCP pipe, denial, approved batch read and lock. Node $version."
+ Write-Output "PASS: package extraction, reinstallation, Windows UI render, MCP pipe, denial, approved batch read, lock, Windows credential encryption, bundled tunnel polling with a local fixture. Node $version."
  $lines=Get-FileHash 'dist\VeyrionSetup.exe','dist\VeyrionPortable.zip' -Algorithm SHA256 | ForEach-Object { $_.Hash.ToLowerInvariant()+'  '+[IO.Path]::GetFileName($_.Path) }
  $lines | Set-Content 'dist\SHA256SUMS.txt' -Encoding ascii
  $lines

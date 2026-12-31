@@ -24,7 +24,7 @@ namespace Veyrion {
   internal static string Link(Environment.SpecialFolder f){return Path.Combine(Environment.GetFolderPath(f),"Veyrion Desktop.lnk");}
   internal static string Quote(string s){return "\""+s+"\"";}
   internal static void Open(string file){Process.Start(new ProcessStartInfo(file){UseShellExecute=true});}
-  internal static string[] Files={"Veyrion.exe","node.exe","Veyrion.mjs","NODE-LICENSE.txt","README.md"};
+  internal static string[] Files={"Veyrion.exe","node.exe","Veyrion.mjs","NODE-LICENSE.txt","README.md","tunnel-client.exe","TUNNEL-NOTICES.txt","TUNNEL-LICENSE.txt"};
   internal static void CheckRoot(){
    if(Directory.Exists(Root)&&(File.GetAttributes(Root)&FileAttributes.ReparsePoint)!=0)
     throw new IOException("Please remove the directory link at the destination before continuing.");

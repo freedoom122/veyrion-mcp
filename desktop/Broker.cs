@@ -32,6 +32,7 @@ namespace Veyrion {
    info.EnvironmentVariables.Remove("NODE_OPTIONS");
    info.EnvironmentVariables.Remove("NODE_PATH");
    info.EnvironmentVariables.Remove("CONTROL_PLANE_API_KEY");
+   info.EnvironmentVariables.Remove("OPENAI_ADMIN_KEY");
    return info;
   }
   internal void Start(int route,string model,int width){
@@ -101,10 +102,11 @@ namespace Veyrion {
    }catch(Exception){try{node.Kill();}catch(Exception){}}
    if(node!=null)node.Dispose();
   }
-  internal static int Relay(){
+  internal static int Relay(bool allowStart){
    try{
     using(var c=new NamedPipeClientStream(".",Name,PipeDirection.InOut,PipeOptions.Asynchronous,TokenImpersonationLevel.Identification)){
      try{c.Connect(500);}catch(TimeoutException){
+      if(!allowStart)return 1;
       bool created;using(var m=new Mutex(false,@"Local\"+Name,out created)){if(created)Product.Open(System.Windows.Forms.Application.ExecutablePath);}
       c.Connect(7000);
      }

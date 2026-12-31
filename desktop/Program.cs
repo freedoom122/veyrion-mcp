@@ -52,6 +52,7 @@ namespace Veyrion {
       }
      }
     }
+    Tunnel.Verify();
     return 0;
    }catch(Exception e){File.WriteAllText("desktop-check.txt",e.ToString());return 2;}
   }
@@ -79,7 +80,11 @@ namespace Veyrion {
   }
   [STAThread] static int Main(string[] args){
    string mode=args.Length==1?args[0]:"";
-   if(mode=="--mcp")return Broker.Relay();
+   if(mode=="--mcp-tunnel"||mode=="--mcp"){
+    Environment.SetEnvironmentVariable("CONTROL_PLANE_API_KEY",null);
+    Environment.SetEnvironmentVariable("OPENAI_ADMIN_KEY",null);
+    return Broker.Relay(mode=="--mcp");
+   }
    Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
    if(mode=="--verify")return Verify();
    try{
