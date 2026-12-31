@@ -27,7 +27,7 @@ test('stdio initialization, bad input, discovery and ping',()=>{
  assert.equal(r.status,0,r.stderr)
  const [bad,init,list,ping,error]=r.stdout.trim().split('\n').map(l=>JSON.parse(l))
  assert.equal(bad.error.code,-32700)
- assert.equal(init.result.serverInfo.version,'4.0.0')
+ assert.equal(init.result.serverInfo.version,'4.1.0')
  assert.equal(list.result.tools.length,36)
  assert.equal(new Set(list.result.tools.map(t=>t.name)).size,36)
  assert.deepEqual(ping.result,{})

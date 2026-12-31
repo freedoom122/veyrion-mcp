@@ -52,12 +52,18 @@ namespace Veyrion {
       }
      }
     }
+    using(var dlg=new LinkDialog(new Pairing(),true))
+    using(var form=new Provision())
+    using(var bitmap=new System.Drawing.Bitmap(dlg.Width,dlg.Height)){
+     dlg.DrawToBitmap(bitmap,dlg.ClientRectangle);
+     form.DrawToBitmap(bitmap,form.ClientRectangle);
+    }
     Tunnel.Verify();
     return 0;
    }catch(Exception e){File.WriteAllText("desktop-check.txt",e.ToString());return 2;}
   }
   static int Remove(){
-   if(MessageBox.Show("Remove Veyrion Desktop and its shortcuts? Local preferences and logs will be kept.","Remove Veyrion",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return 0;
+   if(MessageBox.Show("Remove Veyrion Desktop and its shortcuts? The saved tunnel key will be removed. Preferences and logs will be kept.","Remove Veyrion",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return 0;
    Product.CheckRoot();
    string temp=Path.Combine(Path.GetTempPath(),"Veyrion-remove-"+Guid.NewGuid().ToString("N")+".exe");
    File.Copy(Application.ExecutablePath,temp);
@@ -73,6 +79,7 @@ namespace Veyrion {
    if(File.Exists(Product.Executable))throw new IOException("Close Veyrion before uninstalling.");
    foreach(var f in Product.Files)File.Delete(Path.Combine(Product.Root,f));
    foreach(var f in new[]{Environment.SpecialFolder.Programs,Environment.SpecialFolder.DesktopDirectory})File.Delete(Product.Link(f));
+   if(File.Exists(Pairing.FileName))File.Delete(Pairing.FileName);
    Registry.CurrentUser.DeleteSubKeyTree(Product.RegistryKey,false);
    if(Directory.Exists(Product.Root)&&!Directory.EnumerateFileSystemEntries(Product.Root).Any())Directory.Delete(Product.Root);
    MessageBox.Show("Veyrion Desktop has been removed.","Veyrion");

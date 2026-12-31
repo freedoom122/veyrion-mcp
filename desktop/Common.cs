@@ -12,12 +12,12 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("Veyrion Desktop")]
 [assembly: AssemblyCompany("Veyrion Studios")]
 [assembly: AssemblyProduct("Veyrion")]
-[assembly: AssemblyVersion("4.0.0.0")]
-[assembly: AssemblyFileVersion("4.0.0.0")]
+[assembly: AssemblyVersion("4.1.0.0")]
+[assembly: AssemblyFileVersion("4.1.0.0")]
 
 namespace Veyrion {
  static class Product {
-  internal const string Version="4.0.0";
+  internal const string Version="4.1.0";
   internal const string RegistryKey=@"Software\Microsoft\Windows\CurrentVersion\Uninstall\VeyrionDesktop";
   internal static readonly string Root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs","Veyrion Desktop");
   internal static string Executable {get{return Path.Combine(Root,"Veyrion.exe");}}

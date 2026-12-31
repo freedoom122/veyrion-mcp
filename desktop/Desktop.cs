@@ -28,7 +28,7 @@ namespace Veyrion {
    CancelButton=reject;Shown+=delegate{reject.Focus();};
   }
  }
- sealed class Home:Surface {
+ sealed partial class Home:Surface {
   [DllImport("user32.dll")]static extern bool RegisterHotKey(IntPtr hwnd,int id,uint modifiers,uint key);
   [DllImport("user32.dll")]static extern bool UnregisterHotKey(IntPtr hwnd,int id);
   const int Hotkey=4401;
@@ -58,9 +58,9 @@ namespace Veyrion {
    Overview();Swarm();Connections();SelectPage(0);
    Shown+=delegate{
     if(!RegisterHotKey(Handle,Hotkey,0x4003,(uint)Keys.F9))hot.Text="Use the lock button";
-    Start();
+    LoadPairing();Start();
    };
-   FormClosing+=delegate{closing=true;UnregisterHotKey(Handle,Hotkey);if(review!=null)review.Close();overlay.Dispose();if(host!=null)host.Dispose();};
+   FormClosing+=delegate{closing=true;StopTunnel("");UnregisterHotKey(Handle,Hotkey);if(review!=null)review.Close();overlay.Dispose();if(host!=null)host.Dispose();};
   }
   protected override void WndProc(ref Message m){
    if(m.Msg==0x312&&m.WParam.ToInt32()==Hotkey){LockNow();return;}
@@ -85,11 +85,10 @@ namespace Veyrion {
    panelButton=Ink.B(left,"Open Live panel",18,85,195,41,OpenLive,true);
    Ink.L(right,"MCP client",17,10,285,30,17,true);
    client=Ink.L(right,"Waiting for a connection",18,43,282,29,14,false,Ink.Dim);
-   var setup=Ink.B(right,"Connection settings",18,85,194,41,()=>SelectPage(2));
-   setup.BackColor=Ink.Stroke;
+   LinkControls(right);
    Ink.L(p,"LATEST ACTIVITY",33,452,295,23,12,true,Ink.Mint);
    last=Ink.L(p,"No requests yet",33,480,651,35,17);
-   Ink.L(p,"Closing this window stops the runtime and disconnects the client.",33,545,655,28,13,false,Ink.Dim);
+
   }
   TextBox Box(Panel p,int x,int y,int w,int h,bool multi=false){
    var b=new TextBox{Multiline=multi,Bounds=new Rectangle(x,y,w,h),ForeColor=Ink.Snow,BackColor=Ink.Box,Font=Ink.Face(15),BorderStyle=BorderStyle.FixedSingle,ScrollBars=multi?ScrollBars.Vertical:ScrollBars.None};
@@ -153,6 +152,7 @@ namespace Veyrion {
    Start();probe.Text="Saved. Reconnect your MCP client.";
   }
   void Start(bool reconnect=false){
+   if(tunnel!=null)StopTunnel("Tunnel stopped with the previous client. Connect again when ready.");
    online=false;busy=false;frame=false;sharing=false;names=new string[0];who="MCP client";overlay.Hide();
    if(review!=null)review.Close();
    if(host!=null)host.Dispose();
@@ -174,15 +174,16 @@ namespace Veyrion {
    else host.Op("panel");
   }
   void LockNow(){
-   locked=true;overlay.Hide();if(host!=null)host.Op("lock");if(review!=null)review.Close();RefreshView();
+   locked=true;if(tunnel!=null)StopTunnel("Tunnel stopped. Unlock to reconnect.");overlay.Hide();if(host!=null)host.Op("lock");if(review!=null)review.Close();RefreshView();
   }
   void ToggleLock(){if(locked){host.Op("resume");}else LockNow();}
   void OnEvent(Dictionary<string,object> ev){
    string type=ev["type"].ToString();
    switch(type){
     case "ready":online=true;break;
+    case "request":Received();break;
     case "pipeError":last.Text="Local bridge unavailable. Close other copies and restart.";break;
-    case "offline":online=false;overlay.Hide();last.Text="Runtime stopped. Restart from Connections.";break;
+    case "offline":if(tunnel!=null)StopTunnel("Local runtime stopped.");online=false;overlay.Hide();last.Text="Runtime stopped. Restart from Connections.";break;
     case "detached":Start(true);last.Text="Client disconnected. Previous session cleared.";return;
     case "panel":
      Uri u;
@@ -219,13 +220,14 @@ namespace Veyrion {
   void RefreshView(){
    bool attached=host!=null&&host.Attached;
    status.Text=!online?"Starting runtime":locked?"Session locked":busy||frame?"In use":attached?"Connected":"Ready";
-   sub.Text=locked?"Unlock here to accept requests.":attached?"Local approval required for desktop actions.":"Open Connections to link a trusted MCP client.";
+   sub.Text=locked?"Unlock here to accept requests.":attached?"Local approval required for desktop actions.":"Connect ChatGPT here or use Connections for other clients.";
    client.Text=attached?"Reported as "+who:"Waiting for a connection";
    share.Text=sharing?"Sharing a selected source":"Off";share.ForeColor=sharing?Ink.Mint:Ink.Dim;
    panelButton.Text=sharing?"Stop sharing":"Open Live panel";
    lockButton.Text=locked?"Unlock session":"Lock session";lockButton.Enabled=online;panelButton.Enabled=online&&!locked;
    run.Enabled=online&&!locked&&names.Length==0;cancel.Enabled=online&&names.Length>0;
    apply.Enabled=!busy&&names.Length==0;
+   ShowTunnel();
    overlay.Update(who,busy||frame,names,local,locked||!online);
   }
  }

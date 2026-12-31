@@ -16,7 +16,7 @@ namespace Veyrion {
    var side=Ink.P(this,0,0,244,446,Ink.Rail);
    side.Paint+=delegate(object s,PaintEventArgs e){float k=side.Width/244f;e.Graphics.ScaleTransform(k,k);Ink.Wave(e.Graphics,0,114,244,225,34);Ink.Logo(e.Graphics,24,27,34);};
    Ink.L(side,"Veyrion",67,21,160,44,22,true);
-   Ink.L(side,"DESKTOP   /   4.0",25,371,190,20,12,true,Ink.Mint);
+   Ink.L(side,"DESKTOP   /   4.1",25,371,190,20,12,true,Ink.Mint);
    Ink.L(side,"Windows  ·  x64",25,392,190,22,13,false,Ink.Dim);
    Ink.L(this,"Veyrion Desktop",279,26,430,51,31,true);
    Ink.L(this,"Connect your AI tools to this PC. Choose what to share and review requests before they run.",280,80,415,56,15,false,Ink.Dim);

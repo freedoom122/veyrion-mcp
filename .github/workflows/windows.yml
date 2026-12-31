@@ -45,4 +45,4 @@ jobs:
         run: |
           cd dist
           tr -d '\r' < SHA256SUMS.txt | sha256sum -c -
-          gh release create v4.0.0 VeyrionSetup.exe VeyrionPortable.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Veyrion Desktop 4.0" --notes "Windows x64. Per-user graphical setup or portable ZIP with bundled Node.js. Unsigned binaries. Verify SHA256SUMS.txt before installing. Read the README for client pairing, permissions and local model setup."
+          gh release create v4.1.0 VeyrionSetup.exe VeyrionPortable.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Veyrion Desktop 4.1" --notes "Windows x64. Connect ChatGPT from Overview. Includes the OpenAI tunnel client and Node.js. First-time OpenAI authorization and plugin setup are required. Unsigned binaries. Verify SHA256SUMS.txt before installing. Read the README for client pairing, permissions and local model setup."

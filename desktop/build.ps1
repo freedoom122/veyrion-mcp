@@ -43,7 +43,7 @@ try {
  $ico.Save($output)
  $output.Dispose();$ico.Dispose();$g.Dispose();$brush.Dispose();$bitmap.Dispose()
  $common=@('/nologo','/target:winexe','/platform:x64','/optimize+','/codepage:65001','/win32manifest:desktop\app.manifest',"/win32icon:$dir\icon.ico",'/r:System.Drawing.dll','/r:System.Windows.Forms.dll','/r:System.Core.dll','/r:System.dll')
- & $compiler @common "/out:$dest\Veyrion.exe" /r:System.Web.Extensions.dll /r:System.Security.dll desktop\Tunnel.cs desktop\Common.cs desktop\Program.cs desktop\Desktop.cs desktop\Broker.cs desktop\Overlay.cs
+ & $compiler @common "/out:$dest\Veyrion.exe" /r:System.Web.Extensions.dll /r:System.Security.dll desktop\Tunnel.cs desktop\ChatGPT.cs desktop\Common.cs desktop\Program.cs desktop\Desktop.cs desktop\Broker.cs desktop\Overlay.cs
  if ($LASTEXITCODE) {throw 'App compilation failed'}
  Add-Type -AssemblyName System.IO.Compression.FileSystem
  [IO.Compression.ZipFile]::CreateFromDirectory($dest,"$dir\payload.zip")
@@ -56,7 +56,7 @@ try {
   if(Test-Path 'setup-check.txt'){Get-Content 'setup-check.txt'}
   throw "Desktop verification failed with code $($test.ExitCode)"
  }
- Write-Output "PASS: package extraction, reinstallation, Windows UI render, MCP pipe, denial, approved batch read, lock, Windows credential encryption, bundled tunnel polling with a local fixture. Node $version."
+ Write-Output "PASS: package extraction, reinstallation, Windows UI render, MCP pipe, denial, approved batch read, lock, Windows credential encryption, mock provisioning, real tunnel binary and MCP tools/list round trip against loopback. Node $version."
  $lines=Get-FileHash 'dist\VeyrionSetup.exe','dist\VeyrionPortable.zip' -Algorithm SHA256 | ForEach-Object { $_.Hash.ToLowerInvariant()+'  '+[IO.Path]::GetFileName($_.Path) }
  $lines | Set-Content 'dist\SHA256SUMS.txt' -Encoding ascii
  $lines

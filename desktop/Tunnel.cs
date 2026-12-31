@@ -79,12 +79,19 @@ namespace Veyrion {
    env["CONTROL_PLANE_BASE_URL"]=Api;
    return info;
   }
-  internal static async Task<string> Create(string workspace,string org,string admin){
+  internal static Task<string> Create(string workspace,string org,string admin){
+   return Provision(workspace,org,admin,0);
+  }
+  static async Task<string> Provision(string workspace,string org,string admin,int port){
    if(!Regex.IsMatch(workspace??"",@"\A[A-Za-z0-9][A-Za-z0-9_-]{2,100}\z")||
       (org!=""&&!Regex.IsMatch(org,@"\A[A-Za-z0-9][A-Za-z0-9_-]{2,100}\z")))
     throw new ArgumentException("Enter a workspace ID and an optional organization ID.");
    if(string.IsNullOrWhiteSpace(admin))throw new ArgumentException("Automatic creation requires Platform tunnel management access.");
    var info=Command("admin --json tunnels create --name Veyrion --description \"Private Veyrion Desktop connection\" --workspace-id "+workspace+(org==""?"":" --organization-id "+org));
+   if(port>0){
+    if(admin!="mock-admin-only")throw new InvalidOperationException();
+    info.EnvironmentVariables["CONTROL_PLANE_BASE_URL"]="http://127.0.0.1:"+port;
+   }
    info.EnvironmentVariables["OPENAI_ADMIN_KEY"]=admin;
    using(var p=Process.Start(info)){
     info.EnvironmentVariables.Remove("OPENAI_ADMIN_KEY");
@@ -157,6 +164,14 @@ namespace Veyrion {
    try{if(healthFile!=null)File.Delete(healthFile);}catch{}
   }
   // Offline integration check. Only dummy credentials can reach the fixture.
+  static string Envelope(int index){
+   object msg;
+   if(index==1)msg=new{jsonrpc="2.0",id=1,method="initialize",@params=new{protocolVersion="2025-11-25",capabilities=new{},clientInfo=new{name="VeyrionTest",version="1"}}};
+   else if(index==2)msg=new{jsonrpc="2.0",method="notifications/initialized",@params=new{}};
+   else msg=new{jsonrpc="2.0",id=3,method="tools/list",@params=new{}};
+   var request=new{request_id="req_"+index,shard_token="fixture",command_type="jsonrpc",channel="main",created_at=DateTime.UtcNow.ToString("o"),response_timeout="10s",jsonrpc=msg};
+   return Broker.Json(new{commands=new[]{request}});
+  }
   internal static void Verify(){
    var pair=new Pairing{Id=FixtureId,Key=MockKey};
    var tmp=Path.Combine(Application.StartupPath,"test-pairing.bin");
@@ -165,24 +180,44 @@ namespace Veyrion {
     if(Encoding.UTF8.GetString(File.ReadAllBytes(tmp)).Contains(MockKey)||Pairing.Load(tmp).Key!=MockKey)throw new IOException("Credential storage test failed");
    }finally{File.Delete(tmp);}
    var listener=new TcpListener(IPAddress.Loopback,0);listener.Start();
-   int polls=0;
+   int polls=0,delivered=0,posts=0;
    var serve=Task.Run(async delegate{
     try{
      while(true){
       using(var client=await listener.AcceptTcpClientAsync())
       using(var stream=client.GetStream())
-      using(var reader=new StreamReader(stream)){
-       string first=await reader.ReadLineAsync(),line;bool auth=false;
-       while(!String.IsNullOrEmpty(line=await reader.ReadLineAsync()))if(line.IndexOf(MockKey,StringComparison.Ordinal)>=0)auth=true;
-       if(first!=null&&first.Contains(FixtureId+"/poll")&&auth)Interlocked.Increment(ref polls);
-       await Task.Delay(150);
-       var data=Encoding.ASCII.GetBytes("HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n");
+      using(var reader=new StreamReader(stream,Encoding.ASCII)){
+       string first=await reader.ReadLineAsync(),line;bool auth=false,management=false;
+       int length=0;
+       while(!String.IsNullOrEmpty(line=await reader.ReadLineAsync())){
+        if(line.IndexOf(MockKey,StringComparison.Ordinal)>=0)auth=true;
+        if(line.Contains("mock-admin-only"))management=true;
+        if(line.StartsWith("Content-Length:",StringComparison.OrdinalIgnoreCase))length=int.Parse(line.Substring(15).Trim());
+       }
+       if(length>1048576||first==null)continue;
+       var content=new char[length];
+       if(length>0)await reader.ReadBlockAsync(content,0,length);
+       string body=new string(content),reply="";
+       if(first.StartsWith("POST /v1/tunnels ")&&management&&body.Contains("ws_fixture"))reply=Broker.Json(new{id=FixtureId,name="Veyrion",description="Test",workspace_ids=new[]{"ws_fixture"}});
+       else if(first.Contains(FixtureId+"/poll")&&auth){
+        int n=Interlocked.Increment(ref polls);
+        await Task.Delay(240);
+        if(n==1||n==4||n==7)reply=Envelope(n==1?1:n==4?2:3);
+       }else if(first.Contains(FixtureId+"/response")&&auth){
+        Interlocked.Increment(ref posts);
+        if(body.Contains("read_many")&&body.Contains("live_open"))Interlocked.Exchange(ref delivered,1);
+        reply="{}";
+       }
+       string headers=reply.Length==0?"204 No Content":"200 OK\r\nContent-Type: application/json";
+       var data=Encoding.ASCII.GetBytes("HTTP/1.1 "+headers+"\r\nContent-Length: "+reply.Length+"\r\nConnection: close\r\n\r\n"+reply);
        await stream.WriteAsync(data,0,data.Length);
       }
      }
     }catch{}
    });
    try{
+    int port=((IPEndPoint)listener.LocalEndpoint).Port;
+    if(Task.Run(()=>Provision("ws_fixture","","mock-admin-only",port)).GetAwaiter().GetResult()!=FixtureId)throw new IOException("Tunnel creation failed");
     using(var listening=new ManualResetEvent(false))
     using(var broker=new Broker(m=>{if(m["type"].ToString()=="listening")listening.Set();}))
     using(var runner=new Tunnel()){
@@ -194,9 +229,9 @@ namespace Veyrion {
       Thread.Sleep(210);
       if(!runner.Running)throw new IOException("Tunnel client ended early with code "+runner.process.ExitCode);
       state=runner.Health();
-      if(broker.Attached&&polls>0&&state=="Ready")return;
+      if(broker.Attached&&delivered==1&&state=="Ready")return;
      }
-     throw new IOException("Offline tunnel check. Bridge="+broker.Attached+", polls="+polls+", health="+state);
+     throw new IOException("Offline tunnel check. Bridge="+broker.Attached+", polls="+polls+", replies="+posts+", health="+state);
     }
    }finally{listener.Stop();serve.Wait(1200);}
   }
