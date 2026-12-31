@@ -207,7 +207,7 @@ namespace Veyrion {
     }
     case "frame":frame=(bool)ev["show"];break;
     case "state":
-     locked=(bool)ev["locked"];who=ev["operator"].ToString();sharing=(bool)ev["sharing"];
+     locked=(bool)ev["locked"];if(locked&&tunnel!=null)StopTunnel("Session locked. The ChatGPT tunnel is off.");who=ev["operator"].ToString();sharing=(bool)ev["sharing"];
      busy=ev["tool"].ToString().Length>0;local=(bool)ev["local"];
      names=((System.Collections.IEnumerable)ev["activeRoles"]).Cast<object>().Select(n=>n.ToString()).ToArray();
      jobs.Text=ev["jobState"].ToString()=="idle"?"Idle":ev["jobState"]+"   /   "+ev["completed"]+" of "+ev["total"]+" roles";

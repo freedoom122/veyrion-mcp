@@ -2,23 +2,37 @@
 
 **Windows x64** · Native Windows Forms app · 36 MCP tools · Optional local Swarm
 
-[Download the installer](https://github.com/freedoom122/veyrion-mcp/releases/download/v4.0.0/VeyrionSetup.exe) · [Portable ZIP](https://github.com/freedoom122/veyrion-mcp/releases/download/v4.0.0/VeyrionPortable.zip) · [Checksums](https://github.com/freedoom122/veyrion-mcp/releases/download/v4.0.0/SHA256SUMS.txt)
+[Download the installer](https://github.com/freedoom122/veyrion-mcp/releases/download/v4.1.0/VeyrionSetup.exe) · [Portable ZIP](https://github.com/freedoom122/veyrion-mcp/releases/download/v4.1.0/VeyrionPortable.zip) · [Checksums](https://github.com/freedoom122/veyrion-mcp/releases/download/v4.1.0/SHA256SUMS.txt)
 
 Veyrion runs in your Windows session. It lets an MCP client request desktop actions, ask for a frame from a source you choose and run model tasks. You can also use Swarm in the app without an MCP client.
 
 ## First launch
 
-1. Download **VeyrionSetup.exe**, check its SHA-256 against the [release](https://github.com/freedoom122/veyrion-mcp/releases/tag/v4.0.0) and open it. This build is unsigned. Windows may show a publisher warning. Only install a build you trust.
+1. Download **VeyrionSetup.exe**, check its SHA-256 against the [release](https://github.com/freedoom122/veyrion-mcp/releases/tag/v4.1.0) and open it. This build is unsigned. Windows may show a publisher warning. Only install a build you trust.
 2. Select **Install Veyrion**, then **Open Veyrion**. It installs per user under `%LOCALAPPDATA%\Programs\Veyrion Desktop`. The shortcut opens a normal desktop window. Node.js is bundled. No admin rights, startup service or separate terminal needed.
 3. For the portable edition, extract the **whole ZIP** to a writable folder and double-click **Veyrion.exe**. Keep the included runtime and server next to the executable.
 
 Use **Swarm** for a text task or **Connections** to attach an MCP client. The app does not bundle model weights, an AI subscription or a tunnel account. It does not launch a gateway for you.
 
-### Connect a client
+### Connect ChatGPT
+
+1. On **Overview**, select **Connect ChatGPT**. Veyrion includes OpenAI's tunnel client. No extra terminal, public URL or router settings are required.
+2. On first use, select **Tunnel settings** to [create or select a private tunnel](https://platform.openai.com/settings/organization/tunnels). Link the intended ChatGPT workspace, then enter the full tunnel ID in Veyrion. Avoid sharing a PC-control tunnel with other users. Only use a workspace you trust.
+3. Select **Open API keys** and create a restricted [runtime API key](https://platform.openai.com/settings/organization/api-keys) with Tunnels Read + Use. Enter it in Veyrion, never in chat. Leave **Remember on this PC** checked for one-click reconnection. Select **Connect**.
+4. After the first successful tunnel poll, Veyrion opens [ChatGPT Plugins](https://chatgpt.com/plugins). Select **+ → Add custom MCP server → Tunnel**, choose the matching tunnel, review permissions and approve your private plugin. Only do this if the tunnel is private to you. Start a new chat with the plugin enabled. Try asking it to call `status`.
+
+**Later sessions** only need **Connect ChatGPT**. Use **Disconnect** or **Lock session** to stop the tunnel. Closing Veyrion also stops the app-managed tunnel. To change the ID or key or to forget them, disconnect and choose **Setup**. A local connection alone does not grant ChatGPT plugin access. If the ChatGPT plugin is removed, use **Plugins** again while connected.
+
+**Optional automatic provisioning for admins.** If you have an authorized Platform admin key and Tunnels Read + Manage, **Create automatically** can provision the tunnel for a specified workspace and optional organization. It calls the official CLI once with a separate management credential. The app does not save that credential. A newly created tunnel may take 30 seconds to become ready. Check Platform before repeating an interrupted request. Prefer the Platform website if you do not want to give an unsigned app any management credential. Never put an admin key in the runtime field.
+
+**Security and scope.** The app checks readiness and successful polling separately. A healthy tunnel does not mean your ChatGPT account has approved the integration. A reported MCP request confirms activity, not client identity. Only one MCP client can attach at a time. Stop any previous client using the same tunnel ID. A managed tunnel forwards MCP tool responses to OpenAI. Cloud access is optional and requires an internet connection. If your account or workspace lacks tunnel or custom plugin access, ask its administrator or use a local MCP client. See [OpenAI's setup and permissions guide](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels).
+
+The optional saved ID and key are encrypted with Windows DPAPI for your current account in `%LOCALAPPDATA%\Veyrion\chatgpt.bin`. This does not isolate them from other software running as you. If no saved profile exists, Veyrion also recognizes the standard `CONTROL_PLANE_TUNNEL_ID` and `CONTROL_PLANE_API_KEY` environment variables at launch. Remembered credentials are shared by portable and installed copies under the same Windows account. Forget removes the saved file. It cannot revoke a key, change environment variables or delete a remote tunnel. Revoke compromised keys in Platform.
+
+### Connect another MCP client
 
 **Connections → Copy JSON** copies a ready-to-merge configuration for clients using the `mcpServers` format. In other clients, choose stdio and set the executable to your full path to `Veyrion.exe`, with one argument, `--mcp`. Keep your existing servers when merging settings. Reload the client to discover tools. One client at a time connects to this app through a local Windows named pipe. It starts the visible app if needed.
 
-**ChatGPT** requires separate pairing. If your workspace and host support [Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels), use **Copy command** for the tunnel's local stdio command. Keep the tunnel under the same signed-in Windows account and desktop session. Create a private plugin for yourself. Do not expose the dashboard port or share a PC-control plugin with other users.
 
 The client name is self-reported, not proof of identity. Do not approve a request based on the banner alone. Resetting the provider or disconnecting the client restarts the local runtime and clears active jobs, approvals and sharing. Stop the client and any tunnel before closing the app to prevent the client from launching it again.
 
@@ -49,7 +63,7 @@ The server forwards approved prompts and peer reports to the selected provider. 
 
 ### Remove or update
 
-Close the client and the app before an update. Use Windows **Settings → Apps → Installed apps → Veyrion Desktop → Uninstall**. Local settings under `%LOCALAPPDATA%\Veyrion` and activity logs are retained. For a portable copy, remove the extracted files after closing the app. Remove the MCP client entry separately.
+Close the client and the app before an update. Use Windows **Settings → Apps → Installed apps → Veyrion Desktop → Uninstall**. The uninstaller removes the saved tunnel credential. Local settings under `%LOCALAPPDATA%\Veyrion` and activity logs are retained. For a portable copy, remove the extracted files after closing the app. Remove the MCP client entry separately.
 
 ## Standalone Node edition
 
@@ -130,4 +144,4 @@ To uninstall, stop the client and tunnel, remove the Veyrion MCP entry and delet
 
 ## Build the desktop edition
 
-Use an x64 Windows machine with .NET Framework 4.8, the official Node.js 22 x64 distribution and PowerShell. From the repository root run `node --test test.mjs`, then `.\desktop\build.ps1`. The build creates a GUI installer and portable ZIP in `dist`. It includes the Node.js license and downloads that license from the matching Node source tag if missing. The verification step extracts the package into a temporary directory, tests repeat installation and runs the desktop bridge against a temporary client. No real model key is required.
+Use an x64 Windows machine with .NET Framework 4.8, the official Node.js 22 x64 distribution and PowerShell. From the repository root run `node --test test.mjs`, then `.\desktop\build.ps1`. The build creates a GUI installer and portable ZIP in `dist`. The build downloads the official [OpenAI tunnel client v0.0.23](https://github.com/openai/tunnel-client/releases/tag/v0.0.23) for Windows x64, verifies the archive and third-party notices against pinned SHA-256 digests, and packages the unmodified client with the Apache 2.0 license and notices. No Cloudflare binary is needed. It includes the Node.js license and downloads that license from the matching Node source tag if missing. The verification step extracts the package into a temporary directory, tests repeat installation and runs the desktop bridge against a temporary client. A loopback test service exercises tunnel creation, polling, initialization and tool discovery with dummy credentials. No actual user account or cloud model key is used by those tests.

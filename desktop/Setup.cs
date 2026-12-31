@@ -23,7 +23,7 @@ namespace Veyrion {
    Ink.L(this,"INSTALL FOR THIS ACCOUNT",280,161,415,20,12,true,Ink.Mint);
    Ink.L(this,Product.Root,280,185,414,47,14);
    shortcut=new CheckBox{Bounds=new Rectangle(280,244,420,32),Checked=true,Text="Create a desktop shortcut",ForeColor=Ink.Snow};Controls.Add(shortcut);
-   status=Ink.L(this,"Includes Node.js. No administrator access needed.",280,293,420,42,13,false,Ink.Dim);
+   status=Ink.L(this,"Includes Node.js and the OpenAI tunnel client.",280,293,420,42,13,false,Ink.Dim);
    var line=Ink.P(this,280,346,425,3,Ink.Stroke);
    fill=Ink.P(line,0,0,0,3,Ink.Mint);
    Ink.B(this,"Close",280,372,104,43,Close);
@@ -98,7 +98,7 @@ namespace Veyrion {
    Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
    if(!Environment.Is64BitOperatingSystem)return 2;
    if(args.Length==1&&args[0]=="--verify"){
-    var tmp=Path.Combine(Path.GetTempPath(),"Veyrion-check-"+Guid.NewGuid().ToString("N"));
+    var tmp=Path.Combine(Path.GetTempPath(),"Veyrion Desktop check "+Guid.NewGuid().ToString("N"));
     try{
      using(var setup=new Setup())using(var bmp=new Bitmap(setup.Width,setup.Height))setup.DrawToBitmap(bmp,setup.ClientRectangle);
      Install(tmp);Install(tmp);

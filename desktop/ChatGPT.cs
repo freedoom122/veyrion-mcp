@@ -83,12 +83,16 @@ namespace Veyrion {
   Tunnel tunnel;
   Pairing pair=new Pairing();
   bool rememberPair,opening,seenRequest;
-  Button chat,options;
+  Button chat,options,copyId;
   Label tunnelState;
   void LinkControls(Panel parent){
    chat=Ink.B(parent,"Connect ChatGPT",18,85,191,41,ToggleTunnel,true);
    options=Ink.B(parent,"Setup",218,85,82,41,Configure);options.BackColor=Ink.Stroke;
-   tunnelState=Ink.L(pages[0],"",33,536,650,47,13,false,Ink.Dim);
+   copyId=Ink.B(pages[0],"Copy tunnel ID",542,535,143,41,()=>{
+    Clipboard.SetText(pair.Id);last.Text="Tunnel ID copied. Select Tunnel in ChatGPT Plugins.";
+   });
+   copyId.Visible=false;
+   tunnelState=Ink.L(pages[0],"",33,525,497,62,13,false,Ink.Dim);
    tunnelState.Text="ChatGPT is off. Open Connections to use another MCP client.";
   }
   void LoadPairing(){
@@ -124,7 +128,7 @@ namespace Veyrion {
    if(tunnelState!=null)tunnelState.Text=reason;
   }
   void ShowTunnel(){
-   bool on=tunnel!=null;
+   bool on=tunnel!=null;copyId.Visible=on;
    chat.Text=on?"Disconnect":"Connect ChatGPT";
    chat.Enabled=on||(online&&!locked&&!host.Attached);
    options.Text=on?"Plugins":"Setup";options.Enabled=on||(online&&!locked&&!host.Attached);
@@ -149,7 +153,7 @@ namespace Veyrion {
      var state=await Task.Run(()=>session.Health());
      if(session!=tunnel||closing)return;
      if(state=="Ready"&&host.Attached){
-      tunnelState.Text=seenRequest?"Tunnel online. An MCP request reached Veyrion.":"Tunnel ready. In ChatGPT Plugins, add a custom MCP server and select this tunnel.";
+      tunnelState.Text=seenRequest?"Tunnel online. An MCP request reached Veyrion.":pair.Paired?"Tunnel ready. Use the Veyrion plugin in a new ChatGPT chat.":"Tunnel ready. In ChatGPT Plugins, add a custom MCP server and select this tunnel.";
       if(!opening&&!pair.Paired&&!seenRequest){
        opening=true;
        try{Product.Open(Tunnel.Plugins);}catch{tunnelState.Text="Open ChatGPT Plugins in your browser and choose Tunnel.";}
