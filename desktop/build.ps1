@@ -28,12 +28,12 @@ try {
  $output=[IO.File]::Create("$dir\icon.ico")
  $ico.Save($output)
  $output.Dispose();$ico.Dispose();$g.Dispose();$brush.Dispose();$bitmap.Dispose()
- $common=@('/nologo','/target:winexe','/platform:x64','/optimize+','/codepage:65001','/win32manifest:desktop\app.manifest',"/win32icon:$dir\icon.ico",'/r:System.Drawing.dll','/r:System.Windows.Forms.dll','/r:System.Core.dll','/r:System.dll','desktop\Common.cs')
- & $compiler @common "/out:$dest\Veyrion.exe" /r:System.Web.Extensions.dll desktop\Program.cs desktop\Desktop.cs desktop\Broker.cs desktop\Overlay.cs
+ $common=@('/nologo','/target:winexe','/platform:x64','/optimize+','/codepage:65001','/win32manifest:desktop\app.manifest',"/win32icon:$dir\icon.ico",'/r:System.Drawing.dll','/r:System.Windows.Forms.dll','/r:System.Core.dll','/r:System.dll')
+ & $compiler @common "/out:$dest\Veyrion.exe" /r:System.Web.Extensions.dll desktop\Common.cs desktop\Program.cs desktop\Desktop.cs desktop\Broker.cs desktop\Overlay.cs
  if ($LASTEXITCODE) {throw 'App compilation failed'}
  Add-Type -AssemblyName System.IO.Compression.FileSystem
  [IO.Compression.ZipFile]::CreateFromDirectory($dest,"$dir\payload.zip")
- & $compiler @common "/resource:$dir\payload.zip,payload" /out:dist\VeyrionSetup.exe /r:Microsoft.CSharp.dll /r:System.IO.Compression.dll desktop\Setup.cs
+ & $compiler @common "/resource:$dir\payload.zip,payload" /out:dist\VeyrionSetup.exe /r:Microsoft.CSharp.dll /r:System.IO.Compression.dll desktop\Common.cs desktop\Setup.cs
  if ($LASTEXITCODE) {throw 'Installer compilation failed'}
  Copy-Item "$dir\payload.zip" 'dist\VeyrionPortable.zip'
  $test = Start-Process -FilePath '.\dist\VeyrionSetup.exe' -ArgumentList '--verify' -PassThru
