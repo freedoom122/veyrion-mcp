@@ -38,12 +38,15 @@ namespace Veyrion {
         read=p.StandardOutput.ReadLineAsync();
         if(!read.Wait(8000)||read.Result==null||!read.Result.Contains("Denied"))throw new IOException("Missing denial");
         reviewed.Reset();
-        string fixture=Path.Combine(Application.StartupPath,"README.md");
+        string fixture=Path.Combine(Path.GetTempPath(),"Veyrion check "+Guid.NewGuid().ToString("N")+".txt");
+        File.WriteAllText(fixture,"Veyrion Desktop approval fixture",new UTF8Encoding(false));
+        try{
         writer.WriteLine(Broker.Json(new{jsonrpc="2.0",id=4,method="tools/call",@params=new{name="read_many",arguments=new{paths=new[]{fixture}}}}));
         if(!reviewed.WaitOne(8000)||requested!="read_many")throw new IOException("Missing batch review");
         b.Control(new{op="decision",id=id,allow=true});
         read=p.StandardOutput.ReadLineAsync();
-        if(!read.Wait(5000)||read.Result==null||!read.Result.Contains("Veyrion Desktop"))throw new IOException("Batch approval did not deliver the fixture");
+        if(!read.Wait(5000)||read.Result==null||!read.Result.Contains("Veyrion Desktop approval fixture"))throw new IOException("Batch approval did not deliver the fixture");
+        }finally{File.Delete(fixture);}
         b.Op("lock");
         writer.WriteLine(Broker.Json(new{jsonrpc="2.0",id=3,method="tools/call",@params=new{name="live_status"}}));
         read=p.StandardOutput.ReadLineAsync();
