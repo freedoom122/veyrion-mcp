@@ -1,6 +1,15 @@
-# Veyrion MCP Live
+# Veyrion Desktop 4.0
 
-**Windows 11 · Node.js 22+ · 35 MCP tools · no npm dependencies**
+A Windows x64 application for local MCP tools, supervised screen sharing and concurrent model tasks. The native app and graphical installer build on Windows. The installer and portable ZIP bundle Node.js. The first desktop build is undergoing verification.
+
+## Desktop quick start
+
+Open Veyrion Desktop, go to **Connections** and copy the MCP configuration into a trusted local client. The executable runs in stdio mode with the argument `--mcp` and connects to the visible app. Open **Swarm** for local model tasks. Select Ollama or LM Studio and enter an installed local model to process data on this PC. OmniRoute may send data to other providers.
+
+## Legacy standalone server
+
+
+**Windows 11 · Node.js 22+ · 36 MCP tools · no npm dependencies**
 
 Veyrion lets a trusted MCP client inspect a screen you select, review system performance, work with files, run approved desktop actions and ask a team of models to review a task. It runs under your Windows account. The public repository only contains source code, tests and documentation.
 
@@ -12,7 +21,7 @@ Save [Veyrion.mjs](https://raw.githubusercontent.com/freedoom122/veyrion-mcp/mai
 node "$HOME\Downloads\Veyrion.mjs" --install
 ```
 
-The installer checks MCP discovery and Windows PowerShell, writes the server under `%LOCALAPPDATA%\VeyrionMCP` and creates a sample `mcp.json` if missing. It keeps a dated backup when upgrading a recognized v1 or v2 release. It refuses to overwrite an unknown local server. It probes your local OmniRoute model list without starting inference. No Windows service, scheduled task or firewall rule is installed.
+The installer checks MCP discovery and Windows PowerShell, writes the server under `%LOCALAPPDATA%\VeyrionMCP` and creates a sample `mcp.json` if missing. It keeps a dated backup when upgrading a recognized v1, v2 or v3 release. It refuses to overwrite an unknown local server. It probes your local OmniRoute model list without starting inference. No Windows service, scheduled task or firewall rule is installed.
 
 ## Connect
 
@@ -36,7 +45,7 @@ The browser shows a continuous local preview, capped at five frames per second. 
 | Local session | `status`, `live_open`, `live_status`, `live_stop` |
 | Chosen screen | `live_frame`, `live_zoom`, `live_watch`, `live_metrics` |
 | Windows desktop | `windows`, `monitors`, `screenshot`, `click`, `keys`, `browser` |
-| Files | `list`, `find_files`, `file_info`, `read`, `tail`, `write`, `edit` |
+| Files | `list`, `find_files`, `file_info`, `read`, `read_many`, `tail`, `write`, `edit` |
 | Troubleshooting | `diagnostics`, `hardware`, `processes`, `services`, `errors` |
 | Windows operations | `powershell`, `cmd`, `software` |
 | Swarm | `swarm`, `swarm_full`, `swarm_start`, `swarm_job`, `swarm_cancel`, `swarm_status` |
